@@ -1,63 +1,51 @@
 version: 2
 updates:
   - package-ecosystem: "docker-compose"
-    directory: "."
+    directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       all-dependencies:
         patterns:
           - "*"
 
+  # One entry per ecosystem, so a group is one pull request across its directories.
   - package-ecosystem: "uv"
-    directory: "./backend"
+    directories:
+      - "/backend"
+      - "/frontend"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       all-dependencies:
         patterns:
           - "*"
 
   - package-ecosystem: "docker"
-    directory: "./backend"
+    directories:
+      - "/backend"
+      - "/frontend"
     schedule:
       interval: "monthly"
-    groups:
-      all-dependencies:
-        patterns:
-          - "*"
-
-  - package-ecosystem: "uv"
-    directory: "./frontend"
-    schedule:
-      interval: "monthly"
-    groups:
-      all-dependencies:
-        patterns:
-          - "*"
-
-  - package-ecosystem: "docker"
-    directory: "./frontend"
-    schedule:
-      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       all-dependencies:
         patterns:
           - "*"
 
   - package-ecosystem: "npm"
-    directory: "./tests/api"
+    directories:
+      - "/tests/api"
+      - "/tests/e2e"
     schedule:
       interval: "monthly"
-    groups:
-      all-dependencies:
-        patterns:
-          - "*"
-
-  - package-ecosystem: "npm"
-    directory: "./tests/e2e"
-    schedule:
-      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       all-dependencies:
         patterns:
@@ -67,6 +55,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       all-dependencies:
         patterns:

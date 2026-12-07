@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@usebruno/cli": "^4.3.0"
+    "@usebruno/cli": "^4.4.0"
   },
   "scripts": {
     "bruno": "bru run"

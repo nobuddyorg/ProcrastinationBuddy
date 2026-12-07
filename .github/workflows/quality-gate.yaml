@@ -28,10 +28,21 @@ jobs:
         with:
           clean: true
 
+      # The unit tests run on the Python the images ship, so a base-image bump is tested here too.
+      - name: Read the Python version of the images
+        id: python
+        run: |
+          versions=$(sed -n 's/^FROM python:\([0-9]*\.[0-9]*\).*/\1/p' backend/Dockerfile frontend/Dockerfile | sort -u | paste -sd' ')
+          if ! [[ "$versions" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected one Python version in backend/Dockerfile and frontend/Dockerfile, found: ${versions:-none}"
+            exit 1
+          fi
+          echo "version=$versions" >> "$GITHUB_OUTPUT"
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: ${{ steps.python.outputs.version }}
 
       - uses: actions/setup-node@v7
         with:

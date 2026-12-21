@@ -1,7 +1,12 @@
 import streamlit as st
 
 from utils.models_api import get_model_status
-from utils.tasks_api import create_task, get_task_count, set_task_as_favorite
+from utils.tasks_api import (
+    create_task,
+    delete_task,
+    get_task_count,
+    set_task_as_favorite,
+)
 from utils.text import get_generic_text, get_local_text
 from utils.time import format_time
 
@@ -90,6 +95,34 @@ def render_feedback(idx, task):
     set_task_as_favorite(task, like=1 if selected else 0)
 
 
+def render_delete_button(idx, task):
+    """Render the button that deletes a single task."""
+    st.button(
+        get_generic_text()["trash"],
+        key=f"delete_{task.get('id')}_{-idx}",
+        type="tertiary",
+        disabled=st.session_state.running,
+        on_click=_delete_task,
+        args=(task,),
+    )
+
+
+def _delete_task(task):
+    # Runs as an on_click callback, i.e. before the rerun the click triggers,
+    # so the rerun already fetches the task list without the deleted task.
+    delete_task(task)
+    # Deleting the only task on the last page would leave an empty page.
+    if len(st.session_state.get("task_list", [])) == 1:
+        st.session_state.page_number = max(1, st.session_state.page_number - 1)
+
+
+def render_task_controls(idx, task):
+    """Render the per-task controls (like, delete) side by side."""
+    with st.container(horizontal=True, gap="xxsmall", vertical_alignment="center"):
+        render_feedback(idx, task)
+        render_delete_button(idx, task)
+
+
 def render_task(task, timezone):
     """Render a single task code block."""
     timestamp = format_time(task["time"], timezone)
@@ -108,7 +141,7 @@ def render_tasks(container):
 
         for idx, task in enumerate(task_list):
             is_even = idx % 2 == 0
-            cols = st.columns([0.88, 0.1, 0.02] if is_even else [0.02, 0.88, 0.1])
+            cols = st.columns([0.84, 0.14, 0.02] if is_even else [0.02, 0.84, 0.14])
             render_task_and_feedback(cols, task, idx, timezone, is_even)
 
 
@@ -117,9 +150,9 @@ def render_task_and_feedback(cols, task, idx, timezone, is_even):
     with left:
         render_task(task, timezone) if is_even else st.empty()
     with middle:
-        render_feedback(idx, task) if is_even else render_task(task, timezone)
+        render_task_controls(idx, task) if is_even else render_task(task, timezone)
     with right:
-        st.empty() if is_even else render_feedback(idx, task)
+        st.empty() if is_even else render_task_controls(idx, task)
 
 
 def render_loading_spinner():

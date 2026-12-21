@@ -85,6 +85,9 @@ The backend exposes a small JSON API on port `5001`:
 | `GET` | `/tasks/count` | Count tasks (`favorite`) |
 | `POST` | `/tasks/<id>/like` | Update a task's favorite status (`like`: 0 or 1) |
 | `DELETE` | `/tasks` | Delete tasks (`keep_favorites`) |
+| `DELETE` | `/tasks/<id>` | Delete a single task, favorite or not (`404` if it doesn't exist) |
+| `GET` | `/models/status` | Report a model's readiness (`model`): `ready`, `downloading` (with `detail`, `completed`, `total`), `error` or `not_downloaded` |
+| `POST` | `/models/pull` | Start downloading a model in the background if it isn't ready or already downloading (`model`); returns `202` with its current status |
 
 See [`tests/api`](tests/api) for a runnable Bruno collection covering every endpoint.
 

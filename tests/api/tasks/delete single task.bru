@@ -1,0 +1,21 @@
+meta {
+  name: delete single task
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{URL}}/tasks/{{taskId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("should delete the task", function () {
+    expect(res.getStatus()).to.equal(200);
+  
+    const body = res.getBody();
+    expect(body.message).to.equal("Task deleted successfully.");
+  });
+  
+}

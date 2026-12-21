@@ -72,6 +72,18 @@ buddyTest.describe("Procrastination Buddy UI", () => {
     await expect(on(page).main.locators.tasks).toHaveCount(1);
   });
 
+  buddyTest("should delete a single task", async ({ on, page }) => {
+    for (let i = 0; i < 2; i++) {
+      await on(page).main.do.generateTask();
+    }
+    await expect(on(page).main.locators.tasks).toHaveCount(2);
+    const keptTask = await on(page).main.locators.tasks.nth(1).innerText();
+
+    await on(page).main.do.deleteTask(0);
+    await expect(on(page).main.locators.tasks).toHaveCount(1);
+    await expect(on(page).main.locators.tasks.nth(0)).toHaveText(keptTask);
+  });
+
   buddyTest("should filter liked tasks", async ({ on, page }) => {
     for (let i = 0; i < 2; i++) {
       await on(page).main.do.generateTask();

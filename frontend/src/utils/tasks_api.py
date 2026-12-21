@@ -79,6 +79,15 @@ def set_task_as_favorite(task, like=0):
         )
 
 
+def delete_task(task):
+    """Delete a single task by its id."""
+    api_request(
+        "delete",
+        f"{BACKEND_URL}/tasks/{task['id']}",
+        "deleting task",
+    )
+
+
 def get_task_count(favorite=False):
     """Return the count of tasks, optionally filtered by favorite status."""
     params = {"favorite": 1} if favorite else {}

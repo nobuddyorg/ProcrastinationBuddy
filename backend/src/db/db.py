@@ -163,6 +163,13 @@ def delete_tasks_in_db(db: Session, keep_favorites: bool = True) -> int:
     return deleted_count
 
 
+def delete_task_in_db(db: Session, task_id: int) -> bool:
+    """Delete a single task. Returns False if no task with that id exists."""
+    deleted_count = db.query(Task).filter(Task.id == task_id).delete()
+    db.commit()
+    return deleted_count > 0
+
+
 def get_app_settings_from_db(db: Session) -> AppSettings | None:
     return db.query(AppSettings).first()
 

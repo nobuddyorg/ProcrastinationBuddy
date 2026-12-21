@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from config.constants import BACKEND_URL
 from utils.tasks_api import (
     create_task,
+    delete_task,
     delete_tasks,
     fetch_tasks,
     get_task_count,
@@ -119,3 +120,12 @@ def test_delete_tasks(mock_st, mock_delete):
     mock_delete.assert_called_once_with(
         f"{BACKEND_URL}/tasks", params={"keep_favorites": 1}
     )
+
+
+@patch("utils.http.requests.delete")
+@patch("utils.tasks_api.st")
+def test_delete_task(mock_st, mock_delete):
+    mock_delete.return_value = MagicMock(raise_for_status=lambda: None)
+
+    delete_task({"id": 123, "favorite": 1})
+    mock_delete.assert_called_once_with(f"{BACKEND_URL}/tasks/123")

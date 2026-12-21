@@ -9,6 +9,7 @@ interface ProcrastinationPage {
    * High-level interactions.
    */
   do: {
+    deleteTask(filter: number): Promise<void>;
     filterTasks(filter: { onlyLiked?: boolean }): Promise<void>;
     generateTask(): Promise<void>;
     likeTask(filter: number): Promise<void>;
@@ -20,6 +21,7 @@ interface ProcrastinationPage {
    */
   locators: {
     buttons: {
+      delete: Locator;
       generate: Locator;
       info: Locator;
       like: Locator;
@@ -43,6 +45,7 @@ export function initProcrastinationPage(page: Page): ProcrastinationPage {
   const root = page.locator("body");
   const locators = {
     buttons: {
+      delete: root.getByRole("button", { name: "🗑️" }),
       generate: root.getByRole("button", { name: "Generate" }),
       info: root.getByRole("button", { name: "ℹ️" }),
       like: root.getByTestId("stIconEmoji").filter({ hasText: "❤" }),
@@ -65,6 +68,9 @@ export function initProcrastinationPage(page: Page): ProcrastinationPage {
     tasks: root.getByText(/^\d{2}:\d{2}:\d{2}: .+$/),
   };
   const interactions = {
+    deleteTask: async (filter: number) => {
+      await locators.buttons.delete.nth(filter).click();
+    },
     filterTasks: async (filter: { onlyLiked?: boolean }) => {
       if (filter.onlyLiked !== undefined) {
         // Streamlit hides the actual switch input, we must include hidden elements.

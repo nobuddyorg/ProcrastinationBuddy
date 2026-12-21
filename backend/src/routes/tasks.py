@@ -9,6 +9,7 @@ from flask.typing import ResponseReturnValue
 from services.tasks import (
     count_tasks,
     delete_all_tasks,
+    delete_task,
     ensure_model_pulling,
     generate_task,
     get_model_status,
@@ -126,3 +127,16 @@ def delete_tasks() -> ResponseReturnValue:
     except Exception:
         logger.exception("Failed to delete tasks")
         return jsonify({"error": "Failed to delete tasks."}), 500
+
+
+@tasks_bp.route("/tasks/<int:task_id>", methods=["DELETE"])
+def delete_single_task(task_id: int) -> ResponseReturnValue:
+    try:
+        deleted = delete_task(task_id)
+    except Exception:
+        logger.exception("Failed to delete task")
+        return jsonify({"error": "Failed to delete task."}), 500
+
+    if not deleted:
+        return jsonify({"error": "Task not found."}), 404
+    return jsonify({"message": "Task deleted successfully."}), 200

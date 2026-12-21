@@ -10,6 +10,11 @@ get {
   auth: inherit
 }
 
+script:post-response {
+  // Remember a real task id for the single-task delete requests that follow.
+  bru.setVar("taskId", res.getBody()[0].id);
+}
+
 tests {
   test("should return task list with valid structure", function () {
     expect(res.getStatus()).to.equal(200);

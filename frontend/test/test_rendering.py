@@ -4,9 +4,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from ui.rendering import (
+    _delete_task,
+    render_delete_button,
     render_loading_spinner,
     render_pagination,
     render_task,
+    render_task_and_feedback,
     render_tasks,
 )
 
@@ -95,6 +98,86 @@ def test_render_task_formats_timestamp_and_text():
         mock_st.code.assert_called_once_with(
             "10:00:00: Do a thing", language="log", wrap_lines=True
         )
+
+
+def test_render_task_and_feedback_renders_controls_next_to_task(fake_session_state):
+    task = {"id": 1, "text": "Task A", "time": "t1", "favorite": 0}
+    cols = [MagicMock(), MagicMock(), MagicMock()]
+
+    with patch("ui.rendering.st") as mock_st, patch(
+        "ui.rendering.render_task"
+    ) as mock_task, patch("ui.rendering.render_feedback") as mock_feedback, patch(
+        "ui.rendering.render_delete_button"
+    ) as mock_delete:
+        mock_st.session_state = fake_session_state
+        render_task_and_feedback(cols, task, 0, "Europe/Berlin", is_even=True)
+
+        mock_task.assert_called_once_with(task, "Europe/Berlin")
+        mock_feedback.assert_called_once_with(0, task)
+        mock_delete.assert_called_once_with(0, task)
+
+
+def test_render_delete_button_wires_callback(fake_session_state):
+    task = {"id": 7, "text": "Task A", "time": "t1", "favorite": 0}
+
+    with patch("ui.rendering.st") as mock_st:
+        mock_st.session_state = fake_session_state
+        render_delete_button(2, task)
+
+        kwargs = mock_st.button.call_args.kwargs
+        assert kwargs["key"] == "delete_7_-2"
+        assert kwargs["on_click"] is _delete_task
+        assert kwargs["args"] == (task,)
+        assert kwargs["disabled"] is False
+
+
+def test_render_delete_button_disabled_while_running(fake_session_state):
+    fake_session_state["running"] = True
+    task = {"id": 7, "text": "Task A", "time": "t1", "favorite": 0}
+
+    with patch("ui.rendering.st") as mock_st:
+        mock_st.session_state = fake_session_state
+        render_delete_button(0, task)
+
+        assert mock_st.button.call_args.kwargs["disabled"] is True
+
+
+def test_delete_task_callback_deletes_and_keeps_page(fake_session_state):
+    task = {"id": 7}
+    fake_session_state["task_list"] = [task, {"id": 8}]
+    fake_session_state["page_number"] = 2
+
+    with patch("ui.rendering.st") as mock_st, patch(
+        "ui.rendering.delete_task"
+    ) as mock_delete:
+        mock_st.session_state = fake_session_state
+        _delete_task(task)
+
+        mock_delete.assert_called_once_with(task)
+        assert fake_session_state["page_number"] == 2
+
+
+def test_delete_task_callback_steps_back_from_emptied_page(fake_session_state):
+    task = {"id": 7}
+    fake_session_state["task_list"] = [task]
+    fake_session_state["page_number"] = 2
+
+    with patch("ui.rendering.st") as mock_st, patch("ui.rendering.delete_task"):
+        mock_st.session_state = fake_session_state
+        _delete_task(task)
+
+        assert fake_session_state["page_number"] == 1
+
+
+def test_delete_task_callback_stays_on_first_page(fake_session_state):
+    task = {"id": 7}
+    fake_session_state["task_list"] = [task]
+
+    with patch("ui.rendering.st") as mock_st, patch("ui.rendering.delete_task"):
+        mock_st.session_state = fake_session_state
+        _delete_task(task)
+
+        assert fake_session_state["page_number"] == 1
 
 
 def test_render_pagination_hidden_for_single_page(fake_session_state):

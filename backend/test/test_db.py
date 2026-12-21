@@ -6,6 +6,7 @@ from db.db import (
     Base,
     add_task_to_db,
     count_tasks_in_db,
+    delete_task_in_db,
     delete_tasks_in_db,
     get_app_settings_from_db,
     get_tasks_from_db,
@@ -72,6 +73,33 @@ def test_delete_tasks_keep_favorites(in_memory_db):
 
     deleted = delete_tasks_in_db(in_memory_db, keep_favorites=True)
     assert deleted == 1
+    assert count_tasks_in_db(in_memory_db) == 1
+
+
+def test_delete_single_task(in_memory_db):
+    add_task_to_db(in_memory_db, "Task A")
+    add_task_to_db(in_memory_db, "Task B")
+    task = get_tasks_from_db(in_memory_db)[0]
+
+    assert delete_task_in_db(in_memory_db, task.id) is True
+    remaining = get_tasks_from_db(in_memory_db)
+    assert len(remaining) == 1
+    assert remaining[0].id != task.id
+
+
+def test_delete_single_task_deletes_favorites_too(in_memory_db):
+    add_task_to_db(in_memory_db, "Fav")
+    task = get_tasks_from_db(in_memory_db)[0]
+    like_task_in_db(in_memory_db, task.id, like=1)
+
+    assert delete_task_in_db(in_memory_db, task.id) is True
+    assert count_tasks_in_db(in_memory_db) == 0
+
+
+def test_delete_single_task_missing(in_memory_db):
+    add_task_to_db(in_memory_db, "Task A")
+
+    assert delete_task_in_db(in_memory_db, 999) is False
     assert count_tasks_in_db(in_memory_db) == 1
 
 

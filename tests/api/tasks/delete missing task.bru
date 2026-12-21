@@ -1,0 +1,21 @@
+meta {
+  name: delete missing task
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{URL}}/tasks/{{taskId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("should return 404 for an already deleted task", function () {
+    expect(res.getStatus()).to.equal(404);
+  
+    const body = res.getBody();
+    expect(body.error).to.equal("Task not found.");
+  });
+  
+}

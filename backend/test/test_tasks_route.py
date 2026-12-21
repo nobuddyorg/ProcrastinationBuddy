@@ -128,3 +128,32 @@ def test_delete_tasks(client):
         response = client.delete("/tasks?keep_favorites=0")
         assert response.status_code == 200
         mock_delete.assert_called_once_with(keep_favorites=False)
+
+
+def test_delete_single_task(client):
+    with patch("routes.tasks.delete_task", return_value=True) as mock_delete:
+        response = client.delete("/tasks/7")
+        assert response.status_code == 200
+        assert response.get_json() == {"message": "Task deleted successfully."}
+        mock_delete.assert_called_once_with(7)
+
+
+def test_delete_single_task_not_found(client):
+    with patch("routes.tasks.delete_task", return_value=False):
+        response = client.delete("/tasks/7")
+        assert response.status_code == 404
+        assert response.get_json() == {"error": "Task not found."}
+
+
+def test_delete_single_task_failure(client):
+    with patch("routes.tasks.delete_task", side_effect=Exception("fail")):
+        response = client.delete("/tasks/7")
+        assert response.status_code == 500
+        assert "error" in response.get_json()
+
+
+def test_delete_single_task_non_integer_id(client):
+    with patch("routes.tasks.delete_task") as mock_delete:
+        response = client.delete("/tasks/abc")
+        assert response.status_code == 404
+        mock_delete.assert_not_called()

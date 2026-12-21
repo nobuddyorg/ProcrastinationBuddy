@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from db.db import (
     add_task_to_db,
     count_tasks_in_db,
+    delete_task_in_db,
     delete_tasks_in_db,
     get_tasks_from_db,
     like_task_in_db,
@@ -168,3 +169,8 @@ def count_tasks(db: Session, favorite: bool | None = None) -> int:
 @with_db_session
 def delete_all_tasks(db: Session, keep_favorites: bool = True) -> None:
     delete_tasks_in_db(db, keep_favorites=keep_favorites)
+
+
+@with_db_session
+def delete_task(db: Session, task_id: int) -> bool:
+    return delete_task_in_db(db, task_id)

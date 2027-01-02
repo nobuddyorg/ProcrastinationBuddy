@@ -84,6 +84,16 @@ def setup_custom_styles():
         :root {{
             --pb-wordmark-accent-light: #AD5725;
             --pb-wordmark-accent-dark: #E0954F;
+            --pb-time-light: #0F766E;
+            --pb-time-dark: #5EEAD4;
+        }}
+        /* A task is the model's own words: only its timestamp is coloured,
+           not whatever the log highlighting takes for a number or keyword. */
+        [data-testid="stCode"] .token {{
+            color: inherit !important;
+        }}
+        [data-testid="stCode"] .token.time {{
+            color: var(--pb-time-light) !important;
         }}
         .pb-header {{
             position: sticky;
@@ -134,6 +144,9 @@ def setup_custom_styles():
             }}
             .pb-wordmark .pb-accent {{
                 color: var(--pb-wordmark-accent-dark);
+            }}
+            [data-testid="stCode"] .token.time {{
+                color: var(--pb-time-dark) !important;
             }}
         }}
         </style>

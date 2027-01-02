@@ -26,6 +26,7 @@ def show_help_dialog():
             title=local_text["pomodoro_title"],
             desc=local_text["pomodoro_desc"],
             image_path="/app/src/ui/img/pomodoro.png",
+            alt="A tomato-shaped kitchen timer",
             caption="Pomodoro Technique, Wikipedia",
             link=local_text["pomodoro_link"],
             url="https://en.wikipedia.org/wiki/Pomodoro_Technique",
@@ -36,6 +37,7 @@ def show_help_dialog():
             title=local_text["eisenhower_title"],
             desc=local_text["eisenhower_desc"],
             image_path="/app/src/ui/img/eisenhower.png",
+            alt="A square of four fields: urgent or not, important or not",
             caption="Eisenhower Matrix, Wikipedia",
             link=local_text["eisenhower_link"],
             url="https://en.wikipedia.org/wiki/Time_management#Eisenhower_method",
@@ -49,10 +51,10 @@ def show_help_dialog():
         st.rerun()
 
 
-def _render_help_section(title, desc, image_path, caption, link, url):
+def _render_help_section(title, desc, image_path, alt, caption, link, url):
     st.write(title)
     st.write(desc)
-    st.image(image_path, caption=caption, width=250)
+    st.image(image_path, caption=caption, width=250, alt=alt)
     st.markdown(f"[{link}]({url})")
 
 

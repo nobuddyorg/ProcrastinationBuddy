@@ -91,7 +91,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Start stack
         run: ./buddy.sh start
@@ -123,6 +123,26 @@ jobs:
         with:
           name: playwright-report
           path: tests/e2e/playwright-report/
+          retention-days: 7
+
+      - name: Run Lighthouse
+        if: always()
+        working-directory: ./tests/e2e
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          ./npmw run lighthouse
+
+      - name: Add Lighthouse scores to job summary
+        if: always()
+        working-directory: ./tests/e2e
+        run: ./npmw run lighthouse:summary
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: tests/e2e/lighthouse-reports/
           retention-days: 7
 
       - name: Show container logs on failure

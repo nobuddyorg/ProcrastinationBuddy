@@ -27,7 +27,7 @@ The app is then available at [http://localhost:8501](http://localhost:8501).
 - `backend/` — Flask API (`src/`), unit tests (`test/`)
 - `frontend/` — Streamlit UI (`src/`), unit tests (`test/`)
 - `tests/api/` — Bruno API test collection
-- `tests/e2e/` — Playwright end-to-end tests
+- `tests/e2e/` — Playwright end-to-end tests, including axe accessibility checks, and the Lighthouse budgets
 - `compose.yaml` — local dev orchestration for all services
 
 ## Running checks locally
@@ -41,7 +41,16 @@ uv run ruff check .
 uv run pytest
 ```
 
-CI (`.github/workflows/quality-gate.yaml`) runs the same lint/tests, plus the full API/E2E suite against a running stack and a container vulnerability scan (Trivy) on both Docker images. Make sure these pass before merging a change.
+With the stack running, Lighthouse checks the page against the budgets in `tests/e2e/lighthouserc.json`:
+
+```bash
+cd tests/e2e
+./npmw run lighthouse   # uses Chrome, or the browser in CHROME_PATH
+```
+
+It measures as a desktop without a simulated network, because the app runs on your own machine and Streamlit alone is almost 5 MB.
+
+CI (`.github/workflows/quality-gate.yaml`) runs the same lint/tests, plus the full API/E2E suite and Lighthouse against a running stack and a container vulnerability scan (Trivy) on both Docker images. Make sure these pass before merging a change.
 
 ## Environment variables
 

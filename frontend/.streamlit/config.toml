@@ -1,0 +1,9 @@
+# ProcrastinationBuddy's colour on nobuddy.org: the dark shade where it has to be readable on white.
+# The code background is Streamlit's default, which it would otherwise derive again from primaryColor.
+[theme.light]
+primaryColor = "#657600"
+codeBackgroundColor = "#f7f7f6"
+
+[theme.dark]
+primaryColor = "#c6e05a"
+codeBackgroundColor = "#242321"

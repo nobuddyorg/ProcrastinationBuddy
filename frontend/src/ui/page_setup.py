@@ -6,13 +6,13 @@ import streamlit as st
 from config.constants import LAYOUT, TEXTS
 from utils.text import get_generic_text
 
-LOGO_PATH = Path(__file__).parent / "img" / "procrastination-logo.webp"
+LOGO_PATH = Path(__file__).parent / "img" / "procrastination-logo.svg"
 WORDMARK_FONT_PATH = Path(__file__).parent / "vendor" / "fonts" / "archivo-700.woff2"
 
 
 def _logo_data_uri() -> str:
     encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
-    return f"data:image/webp;base64,{encoded}"
+    return f"data:image/svg+xml;base64,{encoded}"
 
 
 def _wordmark_font_data_uri() -> str:
@@ -75,15 +75,15 @@ def setup_custom_styles():
             margin-bottom: -0.3rem !important;
         }}
         [data-testid="stProgressBarTrack"] > div {{
-            background-color: #FF4B4B !important;
+            background-color: var(--pb-accent-light) !important;
         }}
         #MainMenu, footer, header {{
             visibility: hidden !important;
         }}
 
         :root {{
-            --pb-wordmark-accent-light: #AD5725;
-            --pb-wordmark-accent-dark: #E0954F;
+            --pb-accent-light: #657600;
+            --pb-accent-dark: #C6E05A;
             --pb-time-light: #0F766E;
             --pb-time-dark: #5EEAD4;
         }}
@@ -130,7 +130,7 @@ def setup_custom_styles():
             padding-bottom: 2px;
         }}
         .pb-wordmark .pb-accent {{
-            color: var(--pb-wordmark-accent-light);
+            color: var(--pb-accent-light);
         }}
         .pb-subtitle {{
             font-style: italic;
@@ -139,11 +139,14 @@ def setup_custom_styles():
         }}
         @media (prefers-color-scheme: dark) {{
             .pb-header {{
-                background: rgba(14, 17, 23, 0.9);
+                background: rgba(23, 22, 20, 0.9);
                 border-bottom-color: rgba(250, 250, 250, 0.15);
             }}
             .pb-wordmark .pb-accent {{
-                color: var(--pb-wordmark-accent-dark);
+                color: var(--pb-accent-dark);
+            }}
+            [data-testid="stProgressBarTrack"] > div {{
+                background-color: var(--pb-accent-dark) !important;
             }}
             [data-testid="stCode"] .token.time {{
                 color: var(--pb-time-dark) !important;
